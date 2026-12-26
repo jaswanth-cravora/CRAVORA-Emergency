@@ -3,120 +3,414 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CRAVORA Emergency Fuel | Roadside Assistance</title>
+  <title>CRAVORA Emergency Fuel | Roadside &amp; Safety Dispatch</title>
   <style>
-    :root { --brand:#087f5b; --ink:#0f1419; --muted:#6b7280; --bg:#f6f8f7; --card:#fff; --border:#e5e7eb; --warn-bg:#fef3c7; --warn:#92400e; }
+    :root {
+      --brand:#087f5b; --brand-hover:#066a4c; --danger:#dc2626; --danger-dark:#991b1b;
+      --ink:#0f1419; --muted:#6b7280; --bg:#f6f8f7; --card:#fff; --border:#e5e7eb;
+      --warn-bg:#fef3c7; --warn:#92400e; --ok-bg:#e6f4ef; --ok:#087f5b;
+    }
     *{box-sizing:border-box;margin:0;padding:0}
     body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding:20px}
-    .wrap{max-width:780px;margin:0 auto;display:grid;gap:16px}
+    .wrap{max-width:860px;margin:0 auto;display:grid;gap:16px}
     .top{background:#0c0f0e;color:#fff;padding:18px 20px;border-radius:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
     .tag{background:rgba(8,127,91,.28);color:#63e6be;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
     .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px}
+    .helplines{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+    @media(max-width:740px){.helplines{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .call-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:12px 10px;border-radius:10px;text-decoration:none;font-weight:800;border:1px solid transparent}
+    .call-police{background:var(--danger);color:#fff}
+    .call-police:hover{background:var(--danger-dark)}
+    .call-amb{background:#fff;color:var(--ink);border-color:#fca5a5}
+    .call-nh{background:#0c0f0e;color:#fff}
+    .call-sub{font-size:11px;font-weight:600;opacity:.9}
+    .sos-box{border:1px solid #fecaca;background:#fef2f2;border-radius:12px;padding:16px;display:grid;gap:10px}
+    .sos-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+    .toggle-row{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:700}
     .safety{background:var(--warn-bg);color:var(--warn);border:1px solid #fde68a;border-radius:10px;padding:12px 14px;font-size:13px}
     .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
     @media(max-width:640px){.grid{grid-template-columns:1fr}}
     label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px}
     input,select{width:100%;height:40px;padding:0 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff}
+    .fare-box{margin-top:14px;background:#f9fafb;border:1px solid var(--border);border-radius:10px;padding:14px;display:grid;gap:6px;font-size:13.5px}
+    .fare-row{display:flex;justify-content:space-between}
+    .fare-total{display:flex;justify-content:space-between;font-weight:800;font-size:15px;padding-top:8px;margin-top:4px;border-top:1px dashed #cbd5e1}
+    .legs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+    @media(max-width:640px){.legs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .leg{border:1px solid var(--border);border-radius:8px;padding:9px 10px;font-size:12px;color:var(--muted);background:#fafafa}
+    .leg.done{background:#e6f4ef;border-color:#99d5c2;color:#087f5b;font-weight:700}
+    .leg.active{background:#0c0f0e;border-color:#0c0f0e;color:#fff;font-weight:700}
     .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-    .btn{height:40px;padding:0 16px;border-radius:8px;font-weight:700;border:1px solid transparent;cursor:pointer}
+    .btn{height:40px;padding:0 16px;border-radius:8px;font-weight:700;border:1px solid transparent;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
     .btn-primary{background:var(--brand);color:#fff}
+    .btn-primary:hover{background:var(--brand-hover)}
+    .btn-danger{background:var(--danger);color:#fff}
+    .btn-danger:hover{background:var(--danger-dark)}
     .btn-secondary{background:#fff;border-color:#cbd5e1;color:var(--ink)}
-    .item{border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px}
+    .map-frame{width:100%;height:340px;border:1px solid var(--border);border-radius:10px;margin-top:12px;background:#eef2f7}
+    .status-pill{background:var(--ok-bg);color:var(--ok);padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700}
+    .stars{display:flex;gap:8px;margin-top:10px}
+    .star-btn{width:44px;height:44px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-size:22px;cursor:pointer;color:#9ca3af}
+    .star-btn.active{background:#fef3c7;border-color:#f59e0b;color:#d97706}
     .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+    .sos-log{background:#fff;border:1px solid #fecaca;border-radius:8px;padding:10px 12px;font-size:12.5px;color:#7f1d1d}
+    .hidden{display:none}
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="top">
       <div>
-        <div style="font-weight:800;letter-spacing:1px;">CRAVORA EMERGENCY FUEL</div>
-        <div style="font-size:13px;color:#cbd5e1;">Stranded vehicle top-up dispatch · Every Craving, Delivered</div>
+        <div style="font-weight:800;letter-spacing:1px;">CRAVORA EMERGENCY FUEL &amp; SOS</div>
+        <div style="font-size:13px;color:#cbd5e1;">Rapido-style fuel pickup &amp; rural highway safety · Every Craving, Delivered</div>
       </div>
-      <span class="tag">24/7 Roadside Unit</span>
+      <span class="tag">Station → Rider → Customer</span>
     </div>
 
-    <div class="safety">
-      <strong>Safety First:</strong> Turn on hazard lights, move clear of live traffic if safe, switch off ignition, and keep open flames/smoking away before the fuel unit arrives.
-    </div>
-
-    <form class="card" id="fuelForm">
-      <h2 style="font-size:17px;margin-bottom:12px;">Request Emergency Fuel</h2>
-      <div class="grid">
-        <div><label for="phone">Driver Phone</label><input id="phone" required placeholder="+91 98XXX XXXXX" /></div>
-        <div><label for="vehicle">Vehicle Type</label><select id="vehicle"><option>2-Wheeler</option><option>Car / SUV</option><option>Commercial Van</option></select></div>
-        <div><label for="fuelType">Fuel Type</label><select id="fuelType"><option>Petrol</option><option>Diesel</option></select></div>
-        <div><label for="liters">Emergency Quantity</label><select id="liters"><option value="2">2 Liters</option><option value="5">5 Liters</option><option value="10">10 Liters</option></select></div>
-      </div>
-      <div style="margin-top:12px;">
-        <label for="location">GPS Coordinates / Landmark</label>
-        <input id="location" required placeholder="e.g., NH-16 near Seethammadhara, Visakhapatnam" />
-      </div>
-      <div class="row">
-        <button type="button" class="btn btn-secondary" id="gpsBtn">Use Current GPS</button>
-        <button type="submit" class="btn btn-primary">Dispatch Fuel Van</button>
-      </div>
-    </form>
-
+    <!-- Emergency Helplines -->
     <div class="card">
-      <h2 style="font-size:17px;">Active Roadside Requests</h2>
-      <div id="requestsList"></div>
+      <div class="helplines">
+        <a class="call-btn call-police" href="tel:100"><span>Police 100</span><span class="call-sub">Red SOS Call (112 ERSS)</span></a>
+        <a class="call-btn call-amb" href="tel:108"><span>Ambulance 108</span><span class="call-sub">Emergency Medical</span></a>
+        <a class="call-btn call-amb" href="tel:102"><span>Ambulance 102</span><span class="call-sub">Patient Transport</span></a>
+        <a class="call-btn call-nh" href="tel:1033"><span>NHAI 1033</span><span class="call-sub">National Highway Help</span></a>
+      </div>
     </div>
+
+    <!-- Rural / Unlit Road GPS Guard -->
+    <div class="sos-box">
+      <div class="sos-head">
+        <div>
+          <div style="font-weight:800;color:#991b1b;">Rural / Unlit Road GPS Guard</div>
+          <div style="font-size:12.5px;color:#7f1d1d;">Turn on GPS on dark or suspicious stretches, then press <strong>Problem</strong> to confirm and route your pin to the nearest police station.</div>
+        </div>
+        <label class="toggle-row" style="margin:0;">
+          <input type="checkbox" id="gpsGuardToggle" style="width:18px;height:18px;" />
+          <span>GPS / Location ON</span>
+        </label>
+      </div>
+      <div class="row" style="margin-top:4px;">
+        <button type="button" class="btn btn-danger" id="problemBtn">Problem</button>
+        <a class="btn btn-secondary" href="tel:112">Call 112 Control Room</a>
+        <a class="btn btn-secondary" id="sosSmsLink" href="#">Draft SMS Alert</a>
+      </div>
+      <div class="sos-log hidden" id="sosLog"></div>
+    </div>
+
+    <!-- VIEW 1: REQUEST & FARE BREAKDOWN -->
+    <section id="requestView">
+      <div class="safety">
+        <strong>Safety First:</strong> Hazard lights on, engine off, parked clear of traffic. Riders collect fuel from the selected station and deliver to your pin.
+      </div>
+
+      <form class="card" id="fuelForm" style="margin-top:16px;">
+        <h2 style="font-size:17px;margin-bottom:12px;">Request Emergency Fuel</h2>
+        <div class="grid">
+          <div><label for="phone">Driver Phone</label><input id="phone" required placeholder="+91 98XXX XXXXX" /></div>
+          <div><label for="vehicle">Vehicle Type</label><select id="vehicle"><option>2-Wheeler</option><option>Car / SUV</option><option>Commercial Van</option></select></div>
+          <div><label for="fuelType">Fuel Type</label><select id="fuelType"><option value="Petrol">Petrol (₹108/L)</option><option value="Diesel">Diesel (₹96/L)</option></select></div>
+          <div><label for="liters">Emergency Quantity</label><select id="liters"><option value="2">2 Liters</option><option value="5">5 Liters</option><option value="10">10 Liters</option></select></div>
+        </div>
+        <div class="grid" style="margin-top:12px;">
+          <div>
+            <label for="station">Pickup Fuel Station</label>
+            <select id="station">
+              <option value="17.7465,83.3180">IndianOil Pump — Seethammadhara</option>
+              <option value="17.7352,83.3095">HP Petrol Pump — Maddilapalem</option>
+              <option value="17.7520,83.3260">Bharat Petroleum — MVP Colony</option>
+            </select>
+          </div>
+          <div>
+            <label for="location">Your GPS / Drop Location</label>
+            <input id="location" required value="17.7418, 83.3145" placeholder="e.g., 17.7418, 83.3145" />
+          </div>
+        </div>
+
+        <div class="fare-box">
+          <div class="fare-row"><span>Fuel Cost</span><strong id="fuelCostText">₹0</strong></div>
+          <div class="fare-row"><span>Delivery Fee (Station → Customer)</span><strong id="deliveryFeeText">₹0</strong></div>
+          <div class="fare-row"><span>Platform Fee</span><strong>₹5</strong></div>
+          <div class="fare-total"><span>Total Payable</span><span id="totalFareText">₹0</span></div>
+        </div>
+
+        <div class="row">
+          <button type="button" class="btn btn-secondary" id="gpsBtn">Use Current GPS</button>
+          <button type="submit" class="btn btn-primary">Dispatch Fuel Van</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- VIEW 2: LIVE MAP TRACKING & DELIVERY RATING -->
+    <section id="trackingView" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div>
+            <div class="mono" id="dispatchMeta"></div>
+            <h2 style="font-size:18px;margin-top:2px;">Live Rapido-Style Fuel Dispatch</h2>
+          </div>
+          <span class="status-pill" id="dispatchStatus">Going to Fuel Station</span>
+        </div>
+
+        <div class="legs" id="legsBar">
+          <div class="leg" data-stage="Going to Fuel Station">1. To Station</div>
+          <div class="leg" data-stage="Heading to Customer">2. Station → You</div>
+          <div class="leg" data-stage="Arrived">3. Arrived</div>
+          <div class="leg" data-stage="Delivered">4. Delivered</div>
+        </div>
+
+        <div style="font-size:13px;color:#374151;margin-top:10px;" id="riderCoordsText"></div>
+        <iframe id="googleMapFrame" class="map-frame" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Google Maps Live Rider Location"></iframe>
+        <div class="fare-box" id="trackingFareSummary"></div>
+
+        <div class="row">
+          <button type="button" class="btn btn-primary" id="nextStageBtn">Next Dispatch Stage</button>
+          <a id="externalMapsLink" class="btn btn-secondary" target="_blank" rel="noopener">Open in Google Maps</a>
+          <button type="button" class="btn btn-secondary" id="newRequestBtn">New Request</button>
+        </div>
+      </div>
+
+      <div class="card hidden" id="ratingCard">
+        <h2 style="font-size:17px;">Fuel Delivered — Rate Us</h2>
+        <p style="font-size:13px;color:#6b7280;margin-top:4px;">How was your CRAVORA emergency fuel delivery?</p>
+        <div class="stars" id="starsRow" role="radiogroup" aria-label="Rate us out of 5 stars">
+          <button type="button" class="star-btn" data-rating="1" aria-label="1 star">★</button>
+          <button type="button" class="star-btn" data-rating="2" aria-label="2 stars">★</button>
+          <button type="button" class="star-btn" data-rating="3" aria-label="3 stars">★</button>
+          <button type="button" class="star-btn" data-rating="4" aria-label="4 stars">★</button>
+          <button type="button" class="star-btn" data-rating="5" aria-label="5 stars">★</button>
+        </div>
+        <div id="ratingSavedMsg" style="margin-top:10px;font-size:13px;font-weight:700;color:#087f5b;"></div>
+      </div>
+    </section>
   </div>
 
   <script>
-    const KEY = "cravora_emergency_fuel_v1";
-    const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } };
-    const save = (d) => localStorage.setItem(KEY, JSON.stringify(d));
+    const RATES = { Petrol: 108, Diesel: 96 };
+    const DELIVERY_FEES = { 2: 49, 5: 69, 10: 99 };
+    const PLATFORM_FEE = 5;
+    const STAGES = ["Going to Fuel Station", "Heading to Customer", "Arrived", "Delivered"];
+    const STORAGE_KEY = "cravora_emergency_rapido_v2";
+    const POLICE_STATIONS = [
+      { name: "MVP Police Station (Visakhapatnam)", lat: 17.7438, lng: 83.3324 },
+      { name: "IV Town Police Station (Dwaraka Nagar)", lat: 17.7289, lng: 83.3099 },
+      { name: "PM Palem Police Station (NH-16)", lat: 17.7834, lng: 83.3568 }
+    ];
 
-    function render() {
-      const list = load();
-      const el = document.getElementById("requestsList");
-      if (!list.length) { el.innerHTML = `<p style="color:#6b7280;margin-top:10px;">No active fuel dispatches yet.</p>`; return; }
-      el.innerHTML = list.map((r, i) => `
-        <div class="item">
-          <div>
-            <div class="mono"><strong>${r.id}</strong> · ${r.fuelType} (${r.liters}L) · ${r.vehicle}</div>
-            <div style="font-size:13px;color:#374151;margin-top:2px;">${r.location} · ${r.phone}</div>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <span class="tag" style="background:#e6f4ef;color:#087f5b;">${r.status}</span>
-            <button class="btn btn-secondary" style="height:32px;padding:0 10px;font-size:12px;" onclick="advance(${i})">Next Stage</button>
-          </div>
-        </div>`).join("");
+    const fuelTypeEl = document.getElementById("fuelType");
+    const litersEl = document.getElementById("liters");
+    const stationEl = document.getElementById("station");
+    const locationEl = document.getElementById("location");
+    const gpsGuardToggle = document.getElementById("gpsGuardToggle");
+    const requestView = document.getElementById("requestView");
+    const trackingView = document.getElementById("trackingView");
+
+    let currentDispatch = null;
+    let moveTimer = null;
+    let guardCoords = { lat: 17.7418, lng: 83.3145 };
+
+    function calcFare(fuelType, liters) {
+      const l = Number(liters) || 2;
+      const fuelCost = (RATES[fuelType] || 108) * l;
+      const deliveryFee = DELIVERY_FEES[l] ?? 69;
+      return { fuelCost, deliveryFee, platformFee: PLATFORM_FEE, total: fuelCost + deliveryFee + PLATFORM_FEE };
     }
 
-    window.advance = (i) => {
-      const stages = ["Requested", "Assigned", "En Route", "Arrived", "Delivered"];
-      const list = load();
-      const next = stages.indexOf(list[i].status) + 1;
-      list[i].status = stages[Math.min(next, stages.length - 1)];
-      save(list); render();
-    };
+    function updateFarePreview() {
+      const f = calcFare(fuelTypeEl.value, litersEl.value);
+      document.getElementById("fuelCostText").textContent = `₹${f.fuelCost}`;
+      document.getElementById("deliveryFeeText").textContent = `₹${f.deliveryFee}`;
+      document.getElementById("totalFareText").textContent = `₹${f.total}`;
+    }
+
+    function parseCoords(raw, fallback) {
+      const m = String(raw || "").match(/(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/);
+      return m ? { lat: Number(m[1]), lng: Number(m[2]) } : fallback;
+    }
+
+    function nearestPoliceStation(lat, lng) {
+      return POLICE_STATIONS.slice().sort((a, b) => Math.hypot(a.lat - lat, a.lng - lng) - Math.hypot(b.lat - lat, b.lng - lng))[0];
+    }
+
+    function refreshSmsDraft(lat, lng, stationName) {
+      const mapsUrl = `https://maps.google.com/?q=${lat.toFixed(5)},${lng.toFixed(5)}`;
+      const body = `CRAVORA SOS: Real problem reported. Nearest PS: ${stationName}. GPS: ${mapsUrl}`;
+      document.getElementById("sosSmsLink").href = `sms:112?body=${encodeURIComponent(body)}`;
+    }
+
+    gpsGuardToggle.addEventListener("change", () => {
+      if (!gpsGuardToggle.checked) return;
+      if (!navigator.geolocation) {
+        alert("Geolocation not supported; using entered/default coordinates.");
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        p => {
+          guardCoords = { lat: p.coords.latitude, lng: p.coords.longitude };
+          locationEl.value = `${guardCoords.lat.toFixed(5)}, ${guardCoords.lng.toFixed(5)}`;
+        },
+        () => alert("Could not fetch GPS automatically; check location permissions.")
+      );
+    });
+
+    document.getElementById("problemBtn").addEventListener("click", () => {
+      if (!gpsGuardToggle.checked) {
+        alert("Please turn ON GPS / Location first before pressing Problem.");
+        return;
+      }
+      const sure = confirm("Are you sure there is a real problem?");
+      if (!sure) return;
+
+      const pt = parseCoords(locationEl.value.trim(), guardCoords);
+      const ps = nearestPoliceStation(pt.lat, pt.lng);
+      refreshSmsDraft(pt.lat, pt.lng, ps.name);
+
+      const log = document.getElementById("sosLog");
+      log.classList.remove("hidden");
+      log.innerHTML = `<strong>Alert Queued for Nearby Police Station:</strong> ${ps.name}<br />
+        <span class="mono">GPS: ${pt.lat.toFixed(5)}, ${pt.lng.toFixed(5)} · Time: ${new Date().toLocaleTimeString()}</span><br />
+        Static GitHub Pages cannot push directly to police dispatch servers—use <strong>Call 112 Control Room</strong>, <strong>Police 100</strong>, or <strong>Draft SMS Alert</strong> above.`;
+    });
+
+    function saveDispatch() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(currentDispatch)); } catch {} }
+
+    function targetForStage(d) {
+      return d.status === "Going to Fuel Station"
+        ? { lat: d.stationLat, lng: d.stationLng, label: "Fuel Station" }
+        : { lat: d.destLat, lng: d.destLng, label: "Your Vehicle" };
+    }
+
+    function renderLegs(status) {
+      const idx = STAGES.indexOf(status);
+      document.querySelectorAll("#legsBar .leg").forEach((el, i) => {
+        el.classList.remove("done", "active");
+        if (i < idx) el.classList.add("done");
+        else if (i === idx) el.classList.add("active");
+      });
+    }
+
+    function renderTracking() {
+      if (!currentDispatch) return;
+      requestView.classList.add("hidden");
+      trackingView.classList.remove("hidden");
+
+      const d = currentDispatch;
+      const f = d.fare;
+      const goal = targetForStage(d);
+
+      document.getElementById("dispatchMeta").textContent = `${d.id} · ${d.fuelType} (${d.liters}L) · ${d.stationName} → ${d.phone}`;
+      document.getElementById("dispatchStatus").textContent = d.status;
+      renderLegs(d.status);
+
+      document.getElementById("riderCoordsText").textContent =
+        `Rider: Kiran M. · Rider GPS: ${d.riderLat.toFixed(4)}, ${d.riderLng.toFixed(4)} · Current Leg Target: ${goal.label}`;
+
+      const q = `${d.riderLat.toFixed(5)},${d.riderLng.toFixed(5)}`;
+      document.getElementById("googleMapFrame").src = `https://maps.google.com/maps?q=${encodeURIComponent(q)}&z=15&output=embed`;
+      document.getElementById("externalMapsLink").href =
+        `https://www.google.com/maps/dir/?api=1&origin=${d.stationLat},${d.stationLng}&destination=${d.destLat},${d.destLng}&travelmode=driving`;
+
+      document.getElementById("trackingFareSummary").innerHTML = `
+        <div class="fare-row"><span>Fuel Cost (${d.liters}L ${d.fuelType})</span><strong>₹${f.fuelCost}</strong></div>
+        <div class="fare-row"><span>Delivery Fee (Station → Customer)</span><strong>₹${f.deliveryFee}</strong></div>
+        <div class="fare-row"><span>Platform Fee</span><strong>₹${f.platformFee}</strong></div>
+        <div class="fare-total"><span>Total Paid</span><span>₹${f.total}</span></div>`;
+
+      const isDelivered = d.status === "Delivered";
+      const nextBtn = document.getElementById("nextStageBtn");
+      nextBtn.disabled = isDelivered;
+      nextBtn.textContent = isDelivered ? "Delivered" : "Next Dispatch Stage";
+      document.getElementById("ratingCard").classList.toggle("hidden", !isDelivered);
+      paintStars(d.rating || 0);
+    }
+
+    function paintStars(rating) {
+      document.querySelectorAll(".star-btn").forEach(btn => btn.classList.toggle("active", Number(btn.dataset.rating) <= rating));
+      document.getElementById("ratingSavedMsg").textContent = rating ? `Thanks! You rated CRAVORA ${rating} out of 5 stars.` : "";
+    }
+
+    function startRiderSimulation() {
+      clearInterval(moveTimer);
+      moveTimer = setInterval(() => {
+        if (!currentDispatch || currentDispatch.status === "Delivered") return;
+        const goal = targetForStage(currentDispatch);
+        const dLat = goal.lat - currentDispatch.riderLat;
+        const dLng = goal.lng - currentDispatch.riderLng;
+        if (Math.hypot(dLat, dLng) < 0.0008) {
+          currentDispatch.riderLat = goal.lat;
+          currentDispatch.riderLng = goal.lng;
+          if (currentDispatch.status === "Going to Fuel Station") currentDispatch.status = "Heading to Customer";
+        } else {
+          currentDispatch.riderLat += dLat * 0.3;
+          currentDispatch.riderLng += dLng * 0.3;
+        }
+        saveDispatch();
+        renderTracking();
+      }, 3500);
+    }
+
+    fuelTypeEl.addEventListener("change", updateFarePreview);
+    litersEl.addEventListener("change", updateFarePreview);
 
     document.getElementById("gpsBtn").addEventListener("click", () => {
       if (!navigator.geolocation) return alert("Geolocation is not supported in this browser.");
       navigator.geolocation.getCurrentPosition(
-        (p) => { document.getElementById("location").value = `${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}`; },
-        () => alert("Could not read GPS. Enter the nearest landmark.")
+        p => { locationEl.value = `${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}`; },
+        () => alert("Could not read GPS. Enter coordinates or landmark.")
       );
     });
 
-    document.getElementById("fuelForm").addEventListener("submit", (e) => {
+    document.getElementById("fuelForm").addEventListener("submit", e => {
       e.preventDefault();
-      const list = load();
-      list.unshift({
+      const fuelType = fuelTypeEl.value;
+      const liters = Number(litersEl.value);
+      const stationCoords = parseCoords(stationEl.value, { lat: 17.7465, lng: 83.3180 });
+      const stationName = stationEl.options[stationEl.selectedIndex].text;
+      const dest = parseCoords(locationEl.value.trim(), { lat: 17.7418, lng: 83.3145 });
+
+      currentDispatch = {
         id: "FUEL-" + Math.floor(1000 + Math.random() * 9000),
         phone: document.getElementById("phone").value.trim(),
         vehicle: document.getElementById("vehicle").value,
-        fuelType: document.getElementById("fuelType").value,
-        liters: document.getElementById("liters").value,
-        location: document.getElementById("location").value.trim(),
-        status: "Requested"
-      });
-      save(list); e.target.reset(); render();
+        fuelType, liters, stationName,
+        stationLat: stationCoords.lat, stationLng: stationCoords.lng,
+        destLat: dest.lat, destLng: dest.lng,
+        riderLat: stationCoords.lat + 0.009, riderLng: stationCoords.lng - 0.008,
+        fare: calcFare(fuelType, liters),
+        status: "Going to Fuel Station", rating: 0
+      };
+      saveDispatch(); renderTracking(); startRiderSimulation();
     });
 
-    render();
+    document.getElementById("nextStageBtn").addEventListener("click", () => {
+      if (!currentDispatch) return;
+      const idx = STAGES.indexOf(currentDispatch.status);
+      currentDispatch.status = STAGES[Math.min(idx + 1, STAGES.length - 1)];
+      if (currentDispatch.status === "Heading to Customer") {
+        currentDispatch.riderLat = currentDispatch.stationLat; currentDispatch.riderLng = currentDispatch.stationLng;
+      } else if (currentDispatch.status === "Arrived" || currentDispatch.status === "Delivered") {
+        currentDispatch.riderLat = currentDispatch.destLat; currentDispatch.riderLng = currentDispatch.destLng;
+      }
+      saveDispatch(); renderTracking();
+    });
+
+    document.getElementById("starsRow").addEventListener("click", e => {
+      const btn = e.target.closest(".star-btn");
+      if (!btn || !currentDispatch) return;
+      currentDispatch.rating = Number(btn.dataset.rating);
+      saveDispatch(); paintStars(currentDispatch.rating);
+    });
+
+    document.getElementById("newRequestBtn").addEventListener("click", () => {
+      clearInterval(moveTimer); currentDispatch = null; localStorage.removeItem(STORAGE_KEY);
+      trackingView.classList.add("hidden"); requestView.classList.remove("hidden"); updateFarePreview();
+    });
+
+    updateFarePreview();
+    refreshSmsDraft(guardCoords.lat, guardCoords.lng, POLICE_STATIONS[0].name);
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (saved && saved.id) { currentDispatch = saved; renderTracking(); startRiderSimulation(); }
+    } catch {}
   </script>
 </body>
 </html>
